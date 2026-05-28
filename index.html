@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chronos - 프리미엄 알람 & 클럭</title>
+  <!-- Google Fonts: Inter and Orbitron for sleek modern look -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Background Glow Effects -->
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <!-- Audio Interaction Required Notice -->
+  <div id="audio-notice" class="audio-notice">
+    <div class="notice-content">
+      <span class="notice-icon">🔊</span>
+      <p>알람 소리를 정상적으로 듣기 위해 화면을 클릭하여 오디오를 활성화해주세요.</p>
+      <button id="btn-enable-audio" class="btn-primary">오디오 활성화</button>
+    </div>
+  </div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-icon">⚡</span>
+        <h1 class="brand-name">CHRONOS</h1>
+      </div>
+      <div class="audio-status" id="audio-status">
+        <span class="status-indicator active"></span>
+        <span class="status-text">오디오 활성</span>
+      </div>
+    </header>
+
+    <!-- Hero Section (Clock & Date) -->
+    <section class="clock-hero">
+      <div class="digital-clock-container">
+        <div id="clock-time" class="clock-time">00:00:00</div>
+        <div class="clock-details">
+          <span id="clock-ampm" class="clock-ampm">AM</span>
+          <span id="clock-date" class="clock-date">2026년 05월 28일 목요일</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="app-nav">
+      <button class="nav-tab active" data-tab="tab-alarms">
+        <span class="tab-icon">⏰</span>
+        <span class="tab-label">알람</span>
+      </button>
+      <button class="nav-tab" data-tab="tab-stopwatch">
+        <span class="tab-icon">⏱️</span>
+        <span class="tab-label">스톱워치</span>
+      </button>
+      <button class="nav-tab" data-tab="tab-timer">
+        <span class="tab-icon">⏳</span>
+        <span class="tab-label">타이머</span>
+      </button>
+    </nav>
+
+    <!-- Main Content Panels -->
+    <main class="app-content">
+      <!-- 1. Alarms Tab -->
+      <div id="tab-alarms" class="tab-panel active">
+        <div class="panel-layout">
+          <!-- Alarm Creator Form -->
+          <div class="glass-card alarm-creator">
+            <h2 class="card-title">⏰ 새 알람 설정</h2>
+            <form id="alarm-form">
+              <div class="form-row time-input-row">
+                <div class="time-field">
+                  <label for="alarm-hour">시</label>
+                  <select id="alarm-hour" required>
+                    <!-- Generated via JS for 01-12 -->
+                  </select>
+                </div>
+                <div class="time-colon">:</div>
+                <div class="time-field">
+                  <label for="alarm-minute">분</label>
+                  <select id="alarm-minute" required>
+                    <!-- Generated via JS for 00-59 -->
+                  </select>
+                </div>
+                <div class="time-field">
+                  <label for="alarm-period">오전/오후</label>
+                  <select id="alarm-period" required>
+                    <option value="AM">오전 (AM)</option>
+                    <option value="PM">오후 (PM)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>반복 요일</label>
+                <div class="weekdays-selector">
+                  <button type="button" class="day-btn" data-day="0">일</button>
+                  <button type="button" class="day-btn" data-day="1">월</button>
+                  <button type="button" class="day-btn" data-day="2">화</button>
+                  <button type="button" class="day-btn" data-day="3">수</button>
+                  <button type="button" class="day-btn" data-day="4">목</button>
+                  <button type="button" class="day-btn" data-day="5">금</button>
+                  <button type="button" class="day-btn" data-day="6">토</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="alarm-sound">알람 소리</label>
+                <div class="sound-select-row">
+                  <select id="alarm-sound">
+                    <option value="chime">🔔 멜로디 차임 (Chime)</option>
+                    <option value="digital">🚨 디지털 비프 (Digital Beep)</option>
+                    <option value="synth">🌌 앰비언트 신스 (Ambient Synth)</option>
+                    <option value="pulsar">🎵 펄서 비트 (Pulsar Beat)</option>
+                  </select>
+                  <button type="button" id="btn-preview-sound" class="btn-secondary" title="소리 듣기">🔊</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="alarm-snooze">스누즈 (다시 울림)</label>
+                <select id="alarm-snooze">
+                  <option value="0">사용 안 함</option>
+                  <option value="5" selected>5분 뒤</option>
+                  <option value="10">10분 뒤</option>
+                  <option value="15">15분 뒤</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="alarm-label">알람 이름</label>
+                <input type="text" id="alarm-label" placeholder="예: 기상 시간, 영양제 복용" maxlength="20">
+              </div>
+
+              <button type="submit" class="btn-primary w-100 mt-1">알람 저장</button>
+            </form>
+          </div>
+
+          <!-- Alarms List -->
+          <div class="glass-card alarm-list-card">
+            <h2 class="card-title">목록 (<span id="alarm-count">0</span>)</h2>
+            <div id="alarms-list" class="alarms-list-container">
+              <!-- Dynamically populated -->
+              <div class="empty-state">
+                <p>등록된 알람이 없습니다.</p>
+                <span>새로운 알람을 설정해보세요!</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Stopwatch Tab -->
+      <div id="tab-stopwatch" class="tab-panel">
+        <div class="glass-card stopwatch-card">
+          <h2 class="card-title">⏱️ 스톱워치</h2>
+          
+          <div class="stopwatch-display-container">
+            <div id="stopwatch-time" class="stopwatch-time">00:00.00</div>
+          </div>
+
+          <div class="control-buttons">
+            <button id="btn-sw-lap" class="btn-secondary" disabled>랩타임</button>
+            <button id="btn-sw-start" class="btn-primary">시작</button>
+            <button id="btn-sw-reset" class="btn-danger-outline" disabled>초기화</button>
+          </div>
+
+          <div class="lap-container">
+            <h3>랩 기록</h3>
+            <div id="lap-list" class="lap-list">
+              <div class="empty-state">
+                <span>기록이 없습니다.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Timer Tab -->
+      <div id="tab-timer" class="tab-panel">
+        <div class="glass-card timer-card">
+          <h2 class="card-title">⏳ 타이머</h2>
+          
+          <!-- Timer Form Selector -->
+          <div id="timer-setup" class="timer-setup-container">
+            <div class="timer-inputs">
+              <div class="time-field">
+                <label>시</label>
+                <select id="timer-hours">
+                  <!-- Generated via JS for 00-23 -->
+                </select>
+              </div>
+              <div class="time-colon">:</div>
+              <div class="time-field">
+                <label>분</label>
+                <select id="timer-minutes">
+                  <!-- Generated via JS for 00-59 -->
+                </select>
+              </div>
+              <div class="time-colon">:</div>
+              <div class="time-field">
+                <label>초</label>
+                <select id="timer-seconds">
+                  <!-- Generated via JS for 00-59 -->
+                </select>
+              </div>
+            </div>
+
+            <!-- Quick Presets -->
+            <div class="timer-presets">
+              <button class="preset-btn" data-seconds="60">1분</button>
+              <button class="preset-btn" data-seconds="300">5분</button>
+              <button class="preset-btn" data-seconds="600">10분</button>
+              <button class="preset-btn" data-seconds="1800">30분</button>
+              <button class="preset-btn" data-seconds="3600">1시간</button>
+            </div>
+
+            <button id="btn-timer-start" class="btn-primary w-100">타이머 시작</button>
+          </div>
+
+          <!-- Active Timer Display (Hidden initially) -->
+          <div id="timer-running" class="timer-running-container hidden">
+            <!-- Circular Progress Indicator -->
+            <div class="timer-progress-ring">
+              <svg class="progress-ring-svg" width="220" height="220">
+                <circle class="progress-ring-bg" cx="110" cy="110" r="95"></circle>
+                <circle id="timer-progress-bar" class="progress-ring-indicator" cx="110" cy="110" r="95"></circle>
+              </svg>
+              <div class="timer-display-inner">
+                <div id="timer-time" class="timer-time">00:00:00</div>
+                <div id="timer-label-running" class="timer-label-running">남은 시간</div>
+              </div>
+            </div>
+
+            <div class="control-buttons mt-1">
+              <button id="btn-timer-pause" class="btn-primary">일시정지</button>
+              <button id="btn-timer-cancel" class="btn-danger-outline">취소</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>© 2026 Chronos Alarm Clock. Designed with premium elements.</p>
+    </footer>
+  </div>
+
+  <!-- Active Alarm Overlay (Fires when alarm sounds) -->
+  <div id="alarm-overlay" class="alarm-overlay-container hidden">
+    <div class="alarm-overlay-glow"></div>
+    <div class="alarm-overlay-card">
+      <div class="alarm-alert-icon">🔔</div>
+      <h2 id="active-alarm-title" class="active-alarm-title">기상 알람</h2>
+      <div id="active-alarm-time" class="active-alarm-time">07:30 AM</div>
+      
+      <div class="alarm-overlay-buttons">
+        <button id="btn-alarm-snooze" class="btn-snooze">스누즈 (다시 알림)</button>
+        <button id="btn-alarm-dismiss" class="btn-dismiss">알람 해제</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Banner -->
+  <div id="notification-toast" class="toast hidden">
+    <span id="toast-message">알람이 성공적으로 등록되었습니다.</span>
+  </div>
+
+  <!-- App Script -->
+  <script src="app.js"></script>
+</body>
+</html>
